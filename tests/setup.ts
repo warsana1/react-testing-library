@@ -1,4 +1,11 @@
 import "@testing-library/jest-dom/vitest";
+import ResizeOserver from "resize-observer-polyfill";
+
+globalThis.ResizeObserver = ResizeOserver;
+
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
+window.HTMLElement.prototype.hasPointerCapture = vi.fn();
+window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,
