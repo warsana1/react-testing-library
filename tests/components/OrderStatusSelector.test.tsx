@@ -4,30 +4,36 @@ import { Theme } from "@radix-ui/themes";
 import userEvent from "@testing-library/user-event";
 
 describe("OrderStatusSelector", () => {
-  it("should render new as the default value", () => {
+  const renderComponent = () => {
     render(
       <Theme>
         <OrderStatusSelector onChange={vi.fn()} />
       </Theme>
     );
 
-    const button = screen.getByRole("combobox");
+    return {
+      button: screen.getByRole("combobox"),
+      getOptions: () => screen.findAllByRole("option"),
+    };
+  };
+  it("should render new as the default value", () => {
+    const { button } = renderComponent();
     expect(button).toHaveTextContent(/new/i);
   });
 
   it("should render correct statuses", async () => {
+    const { getOptions, button } = renderComponent();
     render(
       <Theme>
         <OrderStatusSelector onChange={vi.fn()} />
       </Theme>
     );
 
-    const button = screen.getByRole("combobox");
     const user = userEvent.setup();
 
     await user.click(button);
 
-    const options = await screen.findAllByRole("option");
+    const options = await getOptions();
     const labels = options.map((option) => option.textContent);
     expect(options).toHaveLength(3);
     expect(labels).toEqual(["New", "Processed", "Fulfilled"]);
