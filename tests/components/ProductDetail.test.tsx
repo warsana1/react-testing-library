@@ -44,4 +44,16 @@ describe("ProductDetail", () => {
     const message = await screen.findByText(/invalid/i);
     expect(message).toBeInTheDocument();
   });
+
+  it("should render error message if there is an error", async () => {
+    server.use(
+      http.get("/products/1", () => {
+        return HttpResponse.error();
+      })
+    );
+    render(<ProductDetail productId={1} />);
+
+    const message = await screen.findByText(/error/i);
+    expect(message).toBeInTheDocument();
+  });
 });
