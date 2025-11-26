@@ -85,22 +85,37 @@ describe("ProductForm", () => {
     expect(nameInput).toHaveFocus();
   });
 
-  it("should display an error if name is missing", async () => {
-    const { waitForFormToLoad, getInputs } = renderComponent();
+  it.each([
+    {
+      scenario: "missing",
+      errorMessage: /required/i,
+    },
+    {
+      scenario: "longer than 255 characters",
+      name: "a".repeat(256),
+      errorMessage: /255/,
+    },
+  ])(
+    "should display an error if name is $scenario",
+    async ({ name, errorMessage }) => {
+      const { waitForFormToLoad, getInputs } = renderComponent();
 
-    await waitForFormToLoad();
+      await waitForFormToLoad();
 
-    const { priceInput, categoryInput, submitButton } = getInputs();
+      const { nameInput, priceInput, categoryInput, submitButton } =
+        getInputs();
 
-    const user = userEvent.setup();
-    await user.type(priceInput, "10");
-    await user.click(categoryInput);
-    const options = screen.getAllByRole("option");
-    await user.click(options[0]);
-    await user.click(submitButton);
+      const user = userEvent.setup();
+      if (name !== undefined) await user.type(nameInput, name);
+      await user.type(priceInput, "10");
+      await user.click(categoryInput);
+      const options = screen.getAllByRole("option");
+      await user.click(options[0]);
+      await user.click(submitButton);
 
-    const error = screen.getByRole("alert");
-    expect(error).toBeInTheDocument();
-    expect(error).toHaveTextContent(/required/i);
-  });
+      const error = screen.getByRole("alert");
+      expect(error).toBeInTheDocument();
+      expect(error).toHaveTextContent(errorMessage);
+    }
+  );
 });
