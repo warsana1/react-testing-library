@@ -30,6 +30,7 @@ describe("ProductForm", () => {
           categoryInput: screen.getByRole("combobox", {
             name: /category/i,
           }),
+          submitButton: screen.getByRole("button"),
         };
       },
     };
@@ -82,5 +83,24 @@ describe("ProductForm", () => {
     await userEvent.click(nameInput);
 
     expect(nameInput).toHaveFocus();
+  });
+
+  it("should display an error if name is missing", async () => {
+    const { waitForFormToLoad, getInputs } = renderComponent();
+
+    await waitForFormToLoad();
+
+    const { priceInput, categoryInput, submitButton } = getInputs();
+
+    const user = userEvent.setup();
+    await user.type(priceInput, "10");
+    await user.click(categoryInput);
+    const options = screen.getAllByRole("option");
+    await user.click(options[0]);
+    await user.click(submitButton);
+
+    const error = screen.getByRole("alert");
+    expect(error).toBeInTheDocument();
+    expect(error).toHaveTextContent(/required/i);
   });
 });
