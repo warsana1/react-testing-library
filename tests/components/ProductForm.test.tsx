@@ -3,6 +3,7 @@ import ProductForm from "../../src/components/ProductForm";
 import AllProviders from "../AllProviders";
 import { Category, Product } from "../../src/entities";
 import { db } from "../mocks/db";
+import userEvent from "@testing-library/user-event";
 
 describe("ProductForm", () => {
   let category: Category;
@@ -67,5 +68,19 @@ describe("ProductForm", () => {
     expect(priceInput).toHaveValue(product.price.toString());
 
     expect(categoryInput).toHaveTextContent(category.name);
+  });
+
+  it("should focus the name input when clicked", async () => {
+    const { waitForFormToLoad, getInputs } = renderComponent();
+
+    await waitForFormToLoad();
+
+    const { nameInput } = getInputs();
+
+    expect(nameInput).not.toHaveFocus();
+
+    await userEvent.click(nameInput);
+
+    expect(nameInput).toHaveFocus();
   });
 });
