@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import ResizeOserver from "resize-observer-polyfill";
 import { server } from "./mocks/server";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, ReactNode } from "react";
 import { withAuthenticationRequired } from "@auth0/auth0-react";
 
 beforeAll(() => server.listen());
@@ -16,7 +16,7 @@ vi.mock("@auth0/auth0-react", () => {
       user: undefined,
     }),
     Auth0Provider: ({ children }: PropsWithChildren) => children,
-    withAuthenticationRequired: vi.fn(),
+    withAuthenticationRequired: (component: ReactNode) => component,
   };
 });
 

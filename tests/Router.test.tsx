@@ -41,4 +41,12 @@ describe("Router", () => {
     render(<RouterProvider router={router} />);
     expect(screen.getByText(/not found/i)).toBeInTheDocument();
   });
+
+  it("should render an Admin page for /admin", () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ["/admin"],
+    });
+    render(<RouterProvider router={router} />);
+    expect(screen.getByRole("heading", { name: /admin/i })).toBeInTheDocument();
+  });
 });
