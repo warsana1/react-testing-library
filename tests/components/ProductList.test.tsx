@@ -3,7 +3,8 @@ import {
   screen,
   waitForElementToBeRemoved,
 } from "@testing-library/react";
-import { delay, http, HttpResponse } from "msw";
+
+import { rest } from "msw";
 import ProductList from "../../src/components/ProductList";
 import AllProviders from "../AllProviders";
 import { db } from "../mocks/db";
@@ -30,9 +31,10 @@ describe("ProductList", () => {
   });
 
   it("should render no products available if no product is found", async () => {
+    // 2. Gunakan rest.get dan res(ctx.json([]))
     server.use(
-      http.get("/products", () => {
-        return HttpResponse.json([]);
+      rest.get("/products", (req, res, ctx) => {
+        return res(ctx.json([]));
       })
     );
     render(<ProductList />, { wrapper: AllProviders });
@@ -42,9 +44,10 @@ describe("ProductList", () => {
   });
 
   it("should render error message if there is an error", async () => {
+    // 3. Gunakan ctx.status(500) untuk simulasi error
     server.use(
-      http.get("/products", () => {
-        return HttpResponse.error();
+      rest.get("/products", (req, res, ctx) => {
+        return res(ctx.status(500));
       })
     );
     render(<ProductList />, { wrapper: AllProviders });
@@ -54,10 +57,10 @@ describe("ProductList", () => {
   });
 
   it("should render a loading indicator when fetching data", async () => {
+    // 4. Gunakan ctx.delay() di dalam res()
     server.use(
-      http.get("/products", async () => {
-        await delay();
-        return HttpResponse.json();
+      rest.get("/products", (req, res, ctx) => {
+        return res(ctx.delay(1000), ctx.json([]));
       })
     );
 
@@ -73,9 +76,10 @@ describe("ProductList", () => {
   });
 
   it("should remove the loading indicator when fetching data is fail ", async () => {
+    // 5. Konsisten menggunakan rest.get
     server.use(
-      http.get("/products", () => {
-        return HttpResponse.error();
+      rest.get("/products", (req, res, ctx) => {
+        return res(ctx.status(500));
       })
     );
 

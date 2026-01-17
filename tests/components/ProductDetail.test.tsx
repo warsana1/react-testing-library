@@ -3,7 +3,8 @@ import {
   screen,
   waitForElementToBeRemoved,
 } from "@testing-library/react";
-import { delay, http, HttpResponse } from "msw";
+
+import { rest } from "msw";
 import ProductDetail from "../../src/components/ProductDetail";
 import { db } from "../mocks/db";
 import { server } from "../mocks/server";
@@ -11,6 +12,7 @@ import AllProviders from "../AllProviders";
 
 describe("ProductDetail", () => {
   let productId: number;
+
   beforeAll(() => {
     const product = db.product.create();
     productId = product.id;
@@ -35,7 +37,8 @@ describe("ProductDetail", () => {
   });
 
   it("should render message if product was not found", async () => {
-    server.use(http.get("/products/1", () => HttpResponse.json(null)));
+    // 2. Gunakan rest.get dan res(ctx.json(null))
+    server.use(rest.get("/products/1", (req, res, ctx) => res(ctx.json(null))));
 
     render(<ProductDetail productId={1} />, { wrapper: AllProviders });
 
@@ -51,10 +54,9 @@ describe("ProductDetail", () => {
   });
 
   it("should render error message if there is an error", async () => {
+    // 3. Gunakan ctx.status(500) untuk simulasi error
     server.use(
-      http.get("/products/1", () => {
-        return HttpResponse.error();
-      })
+      rest.get("/products/1", (req, res, ctx) => res(ctx.status(500)))
     );
     render(<ProductDetail productId={1} />, { wrapper: AllProviders });
 
@@ -63,11 +65,11 @@ describe("ProductDetail", () => {
   });
 
   it("should render a loading indicator when fetching data", async () => {
+    // 4. Gunakan ctx.delay()
     server.use(
-      http.get("/products/1", async () => {
-        await delay();
-        return HttpResponse.json();
-      })
+      rest.get("/products/1", (req, res, ctx) =>
+        res(ctx.delay(1000), ctx.json({}))
+      )
     );
 
     render(<ProductDetail productId={1} />, { wrapper: AllProviders });
@@ -82,10 +84,9 @@ describe("ProductDetail", () => {
   });
 
   it("should remove the loading indicator when fetching data is fail ", async () => {
+    // 5. Konsisten menggunakan rest.get
     server.use(
-      http.get("/products/1", () => {
-        return HttpResponse.error();
-      })
+      rest.get("/products/1", (req, res, ctx) => res(ctx.status(500)))
     );
 
     render(<ProductDetail productId={1} />, { wrapper: AllProviders });

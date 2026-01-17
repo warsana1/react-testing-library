@@ -142,12 +142,15 @@ describe("BrowseProductsPage", () => {
     const user = userEvent.setup();
     await user.click(combobox!);
 
+    const firstCategory = categories[0];
+
     expect(
-      screen.getByRole("option", { name: /electronics/i })
+      screen.getByRole("option", { name: new RegExp(firstCategory.name, "i") })
     ).toBeInTheDocument();
+
     categories.forEach((category) => {
       expect(
-        screen.getByRole("option", { name: category.name })
+        screen.getByRole("option", { name: new RegExp(category.name, "i") })
       ).toBeInTheDocument();
     });
   });
