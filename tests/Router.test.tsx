@@ -33,4 +33,12 @@ describe("Router", () => {
     ).toBeInTheDocument();
     db.product.delete({ where: { id: { equals: product.id } } });
   });
+
+  it("should render not found for invalid product", () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ["/invalid-route"],
+    });
+    render(<RouterProvider router={router} />);
+    expect(screen.getByText(/not found/i)).toBeInTheDocument();
+  });
 });
