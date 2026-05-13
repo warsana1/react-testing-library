@@ -1,69 +1,82 @@
 # Testing React Apps
 
-This is the starter project for my Reacting testing course where you'll learn everything you need to know to effectively test React apps. You can find the full course at: 
+A hands-on practice project for learning how to effectively test React applications using **React Testing Library** and **Vitest**. Built as part of the *Testing React Apps* course by [Code With Mosh](https://codewithmosh.com).
 
-https://codewithmosh.com 
+## What This Project Covers
 
-## About this Project 
+- Unit testing React components
+- Integration testing with async data fetching
+- Testing routing (protected routes, dynamic routes, invalid routes)
+- Testing forms with validation (React Hook Form + Zod)
+- Testing authentication states (Auth0)
+- Mocking HTTP requests with MSW (Mock Service Worker)
+- Generating mock data with `@mswjs/data` and Faker.js
+- Code coverage with Vitest
 
-This is a React app built with the following technologies and libraries: 
+## Tech Stack
 
-- Auth0 
-- Tailwind 
-- RadixUI
-- React Router 
-- React Query  
-- Redux Toolkit 
+### Application
+- **React 18** + **TypeScript**
+- **Vite** — build tool and dev server
+- **React Router v6** — client-side routing
+- **React Query** — server state and data fetching
+- **Redux Toolkit** — client-side state management
+- **Auth0** — authentication
+- **React Hook Form** + **Zod** — form handling and validation
+- **Tailwind CSS** + **Radix UI** — styling and UI components
+- **JSON Server** — mock REST API backend
 
-Please follow these instructions carefully to setup this project on your machine. 
+### Testing
+- **Vitest** — test runner
+- **React Testing Library** — component and integration testing
+- **MSW (Mock Service Worker)** — API mocking
+- **@mswjs/data** — in-memory mock database
+- **Faker.js** — test data generation
+- **@testing-library/user-event** — simulating user interactions
 
-## Setting up Auth0 for Authentication
+## Getting Started
 
-1. **Sign up for an Auth0 Account:**
+### 1. Set up Auth0
 
-   If you don't already have an Auth0 account, you can sign up for one at [https://auth0.com/](https://auth0.com/). Auth0 offers a free tier that you can use for your project.
+1. Sign up at [https://auth0.com](https://auth0.com) and create a **Single Page Application**.
+2. In your app settings, configure:
+   - **Allowed Callback URLs:** `http://localhost:5173`
+   - **Allowed Logout URLs:** `http://localhost:5173`
+   - **Allowed Web Origins:** `http://localhost:5173`
+3. Copy your **Domain** and **Client ID**.
 
-2. **Create a New Application:**
+### 2. Configure environment variables
 
-   - Log in to your Auth0 account.
-   - Go to the Auth0 Dashboard.
-   - Click on "Applications" in the left sidebar.
-   - Click the "Create Application" button.
-   - Give your application a name (e.g., "My React App").
-   - Select "Single Page Web Applications" as the application type.
+Copy `.env` to `.env.local` and fill in your Auth0 credentials:
 
-3. **Configure Application Settings:**
+```env
+VITE_AUTH0_DOMAIN=your-auth0-domain.auth0.com
+VITE_AUTH0_CLIENT_ID=your-client-id
+```
 
-   - On the application settings page, configure the following settings:
-     - Allowed Callback URLs: `http://localhost:5173` 
-     - Allowed Logout URLs: `http://localhost:5173` 
-     - Allowed Web Origins: `http://localhost:5173`
-   - Save the changes.
-
-4. **Obtain Auth0 Domain and ClientID:**
-
-   - On the application settings page, you will find your Auth0 Domain and Client ID near the top of the page.
-   - Copy the Auth0 Domain (e.g., `your-auth0-domain.auth0.com`) and Client ID (e.g., `your-client-id`).
-
-5. **Create a `.env.local` File:**
-
-   - In the root directory of the project, you'll find a sample `.env` file. Make a copy and save it as `.env.local`.
-   - Replace the Auth0 Domain and Client ID with the actual values you obtained from Auth0.
-
-
-## Running the App
-
-Now that you have set up Auth0 and configured your environment variables, you can run the React app using the following commands:
+### 3. Install and run
 
 ```bash
 # Install dependencies
 npm install
 
-# Start the development server
+# Start the app (API server + dev server)
 npm start
 ```
 
-This will start the back-end process at `http://localhost:3000`. If port 3000 is in use on your machine, update the port number in the following files and run `npm start` again: 
+The app runs at `http://localhost:5173` and the JSON Server API at `http://localhost:3000`.
 
-- json-server.json
-- src/main.tsx
+> If port 3000 is in use, update the port in `json-server.json` and `src/main.tsx`.
+
+## Running Tests
+
+```bash
+# Run tests in watch mode
+npm test
+
+# Run tests with UI
+npm run test:ui
+
+# Generate coverage report
+npm run coverage
+```
